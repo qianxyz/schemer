@@ -196,104 +196,104 @@ spec = do
       it "keeps an exact zero real part in a non-decimal radix" $
         parseSExp "#x0+Ai" `shouldBe` Right (Number $ Complex (0 :+ 10))
 
-    describe "lists" $ do
-      it "parses a flat list" $
-        parseSExp "(a test)" `shouldBe` Right (List [Atom "a", Atom "test"])
-      it "parses a nested list" $
-        parseSExp "(a (nested) test)"
-          `shouldBe` Right (List [Atom "a", List [Atom "nested"], Atom "test"])
-      it "parses a dotted list" $
-        parseSExp "(a (dotted . list) test)"
-          `shouldBe` Right
-            (List [Atom "a", DottedList [Atom "dotted"] (Atom "list"), Atom "test"])
-      it "parses a quoted list" $
-        parseSExp "(a '(quoted (dotted . list)) test)"
-          `shouldBe` Right
-            ( List
-                [ Atom "a",
-                  List
-                    [ Atom "quote",
-                      List
-                        [ Atom "quoted",
-                          DottedList [Atom "dotted"] (Atom "list")
-                        ]
-                    ],
-                  Atom "test"
-                ]
-            )
-      it "parses an empty list" $
-        parseSExp "()" `shouldBe` Right (List [])
-      it "parses an empty list with spaces inside" $
-        parseSExp "( )" `shouldBe` Right (List [])
-      it "parses a list with spaces after ( and before )" $
-        parseSExp "( a b )" `shouldBe` Right (List [Atom "a", Atom "b"])
-      it "parses a list with newlines between elements" $
-        parseSExp "(a\n  b)" `shouldBe` Right (List [Atom "a", Atom "b"])
-      it "parses a dotted list with a space before )" $
-        parseSExp "(a . b )" `shouldBe` Right (DottedList [Atom "a"] (Atom "b"))
-      it "parses a dotted list with several leading elements" $
-        parseSExp "(a b . c)" `shouldBe` Right (DottedList [Atom "a", Atom "b"] (Atom "c"))
-      it "normalizes a dotted list ending in the empty list" $
-        parseSExp "(a . ())" `shouldBe` Right (List [Atom "a"])
-      it "normalizes a dotted list ending in a list" $
-        parseSExp "(a . (b c))" `shouldBe` Right (List [Atom "a", Atom "b", Atom "c"])
-      it "flattens a dotted list ending in a dotted list" $
-        parseSExp "(a b . (c . d))"
-          `shouldBe` Right (DottedList [Atom "a", Atom "b", Atom "c"] (Atom "d"))
-      it "rejects imbalanced parens" $
-        parseSExp "(a '(imbalanced parens)" `shouldSatisfy` isLeft
-      it "rejects a dot with nothing before it" $
-        parseSExp "(. a)" `shouldSatisfy` isLeft
-      it "rejects a dot with nothing after it" $
-        parseSExp "(a .)" `shouldSatisfy` isLeft
-      it "rejects more than one element after the dot" $
-        parseSExp "(a . b c)" `shouldSatisfy` isLeft
+  describe "lists" $ do
+    it "parses a flat list" $
+      parseSExp "(a test)" `shouldBe` Right (List [Atom "a", Atom "test"])
+    it "parses a nested list" $
+      parseSExp "(a (nested) test)"
+        `shouldBe` Right (List [Atom "a", List [Atom "nested"], Atom "test"])
+    it "parses a dotted list" $
+      parseSExp "(a (dotted . list) test)"
+        `shouldBe` Right
+          (List [Atom "a", DottedList [Atom "dotted"] (Atom "list"), Atom "test"])
+    it "parses a quoted list" $
+      parseSExp "(a '(quoted (dotted . list)) test)"
+        `shouldBe` Right
+          ( List
+              [ Atom "a",
+                List
+                  [ Atom "quote",
+                    List
+                      [ Atom "quoted",
+                        DottedList [Atom "dotted"] (Atom "list")
+                      ]
+                  ],
+                Atom "test"
+              ]
+          )
+    it "parses an empty list" $
+      parseSExp "()" `shouldBe` Right (List [])
+    it "parses an empty list with spaces inside" $
+      parseSExp "( )" `shouldBe` Right (List [])
+    it "parses a list with spaces after ( and before )" $
+      parseSExp "( a b )" `shouldBe` Right (List [Atom "a", Atom "b"])
+    it "parses a list with newlines between elements" $
+      parseSExp "(a\n  b)" `shouldBe` Right (List [Atom "a", Atom "b"])
+    it "parses a dotted list with a space before )" $
+      parseSExp "(a . b )" `shouldBe` Right (DottedList [Atom "a"] (Atom "b"))
+    it "parses a dotted list with several leading elements" $
+      parseSExp "(a b . c)" `shouldBe` Right (DottedList [Atom "a", Atom "b"] (Atom "c"))
+    it "normalizes a dotted list ending in the empty list" $
+      parseSExp "(a . ())" `shouldBe` Right (List [Atom "a"])
+    it "normalizes a dotted list ending in a list" $
+      parseSExp "(a . (b c))" `shouldBe` Right (List [Atom "a", Atom "b", Atom "c"])
+    it "flattens a dotted list ending in a dotted list" $
+      parseSExp "(a b . (c . d))"
+        `shouldBe` Right (DottedList [Atom "a", Atom "b", Atom "c"] (Atom "d"))
+    it "rejects imbalanced parens" $
+      parseSExp "(a '(imbalanced parens)" `shouldSatisfy` isLeft
+    it "rejects a dot with nothing before it" $
+      parseSExp "(. a)" `shouldSatisfy` isLeft
+    it "rejects a dot with nothing after it" $
+      parseSExp "(a .)" `shouldSatisfy` isLeft
+    it "rejects more than one element after the dot" $
+      parseSExp "(a . b c)" `shouldSatisfy` isLeft
 
-    describe "vectors" $ do
-      it "parses a flat vector" $
-        parseSExp "#(1 2 3)"
-          `shouldBe` Right (Vector (fromList [Number $ Int 1, Number $ Int 2, Number $ Int 3]))
-      it "parses an empty vector" $
-        parseSExp "#()" `shouldBe` Right (Vector (fromList []))
-      it "parses a vector with spaces after ( and before )" $
-        parseSExp "#( 1 2 )" `shouldBe` Right (Vector (fromList [Number $ Int 1, Number $ Int 2]))
-      it "parses nested lists and vectors" $
-        parseSExp "#(a (b c) #(d))"
-          `shouldBe` Right
-            ( Vector
-                ( fromList
-                    [ Atom "a",
-                      List [Atom "b", Atom "c"],
-                      Vector (fromList [Atom "d"])
-                    ]
-                )
-            )
-      it "rejects a dotted vector" $
-        parseSExp "#(1 . 2)" `shouldSatisfy` isLeft
+  describe "vectors" $ do
+    it "parses a flat vector" $
+      parseSExp "#(1 2 3)"
+        `shouldBe` Right (Vector (fromList [Number $ Int 1, Number $ Int 2, Number $ Int 3]))
+    it "parses an empty vector" $
+      parseSExp "#()" `shouldBe` Right (Vector (fromList []))
+    it "parses a vector with spaces after ( and before )" $
+      parseSExp "#( 1 2 )" `shouldBe` Right (Vector (fromList [Number $ Int 1, Number $ Int 2]))
+    it "parses nested lists and vectors" $
+      parseSExp "#(a (b c) #(d))"
+        `shouldBe` Right
+          ( Vector
+              ( fromList
+                  [ Atom "a",
+                    List [Atom "b", Atom "c"],
+                    Vector (fromList [Atom "d"])
+                  ]
+              )
+          )
+    it "rejects a dotted vector" $
+      parseSExp "#(1 . 2)" `shouldSatisfy` isLeft
 
-    describe "quote forms" $ do
-      it "parses quote" $
-        parseSExp "'a" `shouldBe` Right (List [Atom "quote", Atom "a"])
-      it "parses quasiquote" $
-        parseSExp "`a" `shouldBe` Right (List [Atom "quasiquote", Atom "a"])
-      it "parses unquote" $
-        parseSExp ",a" `shouldBe` Right (List [Atom "unquote", Atom "a"])
-      it "parses unquote-splicing" $
-        parseSExp ",@a" `shouldBe` Right (List [Atom "unquote-splicing", Atom "a"])
-      it "parses unquotes inside a quasiquoted list" $
-        parseSExp "`(a ,b ,@c)"
-          `shouldBe` Right
-            ( List
-                [ Atom "quasiquote",
-                  List
-                    [ Atom "a",
-                      List [Atom "unquote", Atom "b"],
-                      List [Atom "unquote-splicing", Atom "c"]
-                    ]
-                ]
-            )
-      it "rejects a quote with nothing after it" $
-        parseSExp "'" `shouldSatisfy` isLeft
+  describe "quote forms" $ do
+    it "parses quote" $
+      parseSExp "'a" `shouldBe` Right (List [Atom "quote", Atom "a"])
+    it "parses quasiquote" $
+      parseSExp "`a" `shouldBe` Right (List [Atom "quasiquote", Atom "a"])
+    it "parses unquote" $
+      parseSExp ",a" `shouldBe` Right (List [Atom "unquote", Atom "a"])
+    it "parses unquote-splicing" $
+      parseSExp ",@a" `shouldBe` Right (List [Atom "unquote-splicing", Atom "a"])
+    it "parses unquotes inside a quasiquoted list" $
+      parseSExp "`(a ,b ,@c)"
+        `shouldBe` Right
+          ( List
+              [ Atom "quasiquote",
+                List
+                  [ Atom "a",
+                    List [Atom "unquote", Atom "b"],
+                    List [Atom "unquote-splicing", Atom "c"]
+                  ]
+              ]
+          )
+    it "rejects a quote with nothing after it" $
+      parseSExp "'" `shouldSatisfy` isLeft
 
   describe "top level" $ do
     it "allows leading whitespace" $

@@ -101,7 +101,6 @@ test-suite spec
                       Schemer.TypesSpec
     build-depends:    base ^>=4.20.2.0,
                       hspec,
-                      parsec,
                       text,
                       text-display,
                       vector,

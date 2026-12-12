@@ -1,6 +1,5 @@
 module Schemer.Parse
   ( readExpr,
-    parseExpr,
   )
 where
 
