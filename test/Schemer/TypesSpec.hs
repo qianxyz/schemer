@@ -7,10 +7,9 @@ import Data.Ratio ((%))
 import Data.Text (Text, pack)
 import Data.Text.Display (display)
 import Data.Vector (fromList)
-import Schemer.Parse (parseExpr)
+import Schemer.Parse (readExpr)
 import Schemer.Types
 import Test.Hspec
-import Text.ParserCombinators.Parsec (parse)
 
 -- | Name the branch a number matches, to check that a value built one
 -- way is matched as its canonical representation.
@@ -22,7 +21,7 @@ branch (Complex _) = "complex"
 
 -- | Parse a string, then display the result again.
 roundTrip :: String -> Either String Text
-roundTrip input = case parse parseExpr "" input of
+roundTrip input = case readExpr input of
   Left err -> Left (show err)
   Right val -> Right (display val)
 

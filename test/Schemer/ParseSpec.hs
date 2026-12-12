@@ -4,13 +4,13 @@ import Data.Complex (Complex ((:+)))
 import Data.Either (isLeft)
 import Data.Ratio ((%))
 import Data.Vector (fromList)
-import Schemer.Parse (parseExpr)
+import Schemer.Error (ThrowsError)
+import Schemer.Parse (readExpr)
 import Schemer.Types
 import Test.Hspec
-import Text.ParserCombinators.Parsec (ParseError, parse)
 
-parseSExp :: String -> Either ParseError SExp
-parseSExp = parse parseExpr ""
+parseSExp :: String -> ThrowsError SExp
+parseSExp = readExpr
 
 spec :: Spec
 spec = do
@@ -294,3 +294,19 @@ spec = do
             )
       it "rejects a quote with nothing after it" $
         parseSExp "'" `shouldSatisfy` isLeft
+
+  describe "top level" $ do
+    it "allows leading whitespace" $
+      parseSExp "  \n\t1" `shouldBe` Right (Number $ Int 1)
+    it "allows trailing whitespace" $
+      parseSExp "(a b)  \n" `shouldBe` Right (List [Atom "a", Atom "b"])
+    it "rejects empty input" $
+      parseSExp "" `shouldSatisfy` isLeft
+    it "rejects whitespace-only input" $
+      parseSExp "   " `shouldSatisfy` isLeft
+    it "rejects a second expression" $
+      parseSExp "1 2" `shouldSatisfy` isLeft
+    it "rejects trailing junk after a list" $
+      parseSExp "(a) b" `shouldSatisfy` isLeft
+    it "rejects an unmatched closing paren" $
+      parseSExp "(a))" `shouldSatisfy` isLeft

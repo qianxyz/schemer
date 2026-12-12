@@ -241,7 +241,11 @@ parseExpr =
     <|> parseUnquoted
     <|> parseListOrDotted
 
+-- | Parse source holding exactly one expression.
 readExpr :: String -> ThrowsError SExp
-readExpr input = case parse parseExpr "scheme" input of
+readExpr input = case parse
+  (spaces *> parseExpr <* spaces <* eof)
+  "scheme"
+  input of
   Left err -> throwError $ ParseError err
   Right val -> return val
