@@ -1,17 +1,27 @@
 module Schemer
-  ( module Schemer.Parse,
-    module Schemer.Types,
-    run,
+  ( -- * Values and errors
+    SExp,
+    SchemeError,
+
+    -- * Running code
+    evalString,
+
+    -- * Rendering
+    render,
   )
 where
 
 import Data.Text (unpack)
-import Data.Text.Display (display)
+import Data.Text.Display (Display, display)
+import Schemer.Error
 import Schemer.Eval
 import Schemer.Parse
 import Schemer.Types
 
-run :: String -> Either String String
-run source = case readExpr source >>= eval of
-  Left err -> Left . unpack . display $ err
-  Right expr -> Right . unpack . display $ expr
+-- | Parse a single expression from source and evaluate it.
+evalString :: String -> Either SchemeError SExp
+evalString source = readExpr source >>= eval
+
+-- | Render a value or an error as a string.
+render :: (Display a) => a -> String
+render = unpack . display

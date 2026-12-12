@@ -6,6 +6,6 @@ import System.Environment
 main :: IO ()
 main = do
   (expr : _) <- getArgs
-  case run expr of
-    Left err -> putStrLn $ "Error: " ++ err
-    Right val -> putStrLn $ "OK: " ++ val
+  case evalString expr of
+    Left err -> putStrLn $ "Error: " ++ render err
+    Right val -> putStrLn $ "OK: " ++ render val

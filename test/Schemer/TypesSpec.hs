@@ -7,7 +7,8 @@ import Data.Ratio ((%))
 import Data.Text (Text, pack)
 import Data.Text.Display (display)
 import Data.Vector (fromList)
-import Schemer
+import Schemer.Parse (parseExpr)
+import Schemer.Types
 import Test.Hspec
 import Text.ParserCombinators.Parsec (parse)
 

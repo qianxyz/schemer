@@ -4,7 +4,8 @@ import Data.Complex (Complex ((:+)))
 import Data.Either (isLeft)
 import Data.Ratio ((%))
 import Data.Vector (fromList)
-import Schemer
+import Schemer.Parse (parseExpr)
+import Schemer.Types
 import Test.Hspec
 import Text.ParserCombinators.Parsec (ParseError, parse)
 
