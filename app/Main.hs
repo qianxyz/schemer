@@ -18,7 +18,7 @@ main = do
       hPutStrLn stderr "usage: schemer [EXPR]"
       exitFailure
 
--- | Evaluate one line at a time until @quit@ or end of input.
+-- | Evaluate one line at a time until end of input.
 repl :: IO ()
 repl = do
   putStr "schemer> "
@@ -28,9 +28,8 @@ repl = do
     then putStrLn ""
     else do
       line <- getLine
-      unless (line == "quit") $ do
-        unless (all isSpace line) $ evalAndPrint line
-        repl
+      unless (all isSpace line) $ evalAndPrint line
+      repl
 
 evalAndPrint :: String -> IO ()
 evalAndPrint source = putStrLn $ case evalString source of
