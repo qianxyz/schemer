@@ -9,7 +9,7 @@ module Schemer.Types
 where
 
 data SExp
-  = Atom String
+  = Symbol String
   | Number Integer
   | String String
   | Bool Bool
@@ -18,7 +18,7 @@ data SExp
 
 -- | Render an expression in Scheme syntax.
 showSExp :: SExp -> String
-showSExp (Atom name) = name
+showSExp (Symbol name) = name
 showSExp (Number n) = show n
 showSExp (String s) = "\"" ++ concatMap escapeChar s ++ "\""
   where
