@@ -1,44 +1,33 @@
-{-# LANGUAGE OverloadedStrings #-}
-
 module Schemer.Error where
 
-import Data.Text.Display (Display (displayBuilder, displayList))
 import Schemer.Types
 import Text.Parsec (ParseError)
 
 data SchemeError
   = ParseError ParseError
-  | ZeroDivision
-  | NumArgs String [SExp]
-  | TypeMismatch String SExp
-  | NotFunction String String
-  | BadSpecialForm String SExp
-  | -- | An index outside the valid range of the given object.
-    IndexOutOfRange Integer SExp
+  | -- | Required number of arguments, and the arguments given.
+    WrongArgCount Int [SExp]
+  | -- | Name of the expected type, and the value given.
+    WrongType String SExp
+  | -- | Name that isn't a known function.
+    UnknownFunction String
+  | -- | Name of the special form, and the malformed expression.
+    MalformedForm String SExp
   deriving (Show, Eq)
 
-instance Display SchemeError where
-  displayBuilder (ParseError e) = displayBuilder $ show e
-  displayBuilder ZeroDivision = "Division by zero"
-  displayBuilder (NumArgs expected found) =
-    "Invalid number of args: expected "
-      <> displayBuilder expected
-      <> ", found values "
-      <> displayList found
-  displayBuilder (TypeMismatch expected found) =
-    "Invalid type: expected "
-      <> displayBuilder expected
-      <> ", found "
-      <> displayBuilder found
-  displayBuilder (NotFunction message func) =
-    displayBuilder message <> ": " <> displayBuilder func
-  displayBuilder (BadSpecialForm message form) =
-    displayBuilder message <> ": " <> displayBuilder form
-  displayBuilder (IndexOutOfRange index object) =
-    "Index out of range: "
-      <> displayBuilder index
-      <> " for "
-      <> displayBuilder object
+-- | Render an error as a message for the user.
+showError :: SchemeError -> String
+showError (ParseError e) = show e
+showError (WrongArgCount required args) =
+  "Wrong number of arguments: expected "
+    ++ show required
+    ++ ", found "
+    ++ showSExp (List args)
+showError (WrongType expected actual) =
+  "Wrong type: expected " ++ expected ++ ", found " ++ showSExp actual
+showError (UnknownFunction name) = "Unknown function: " ++ name
+showError (MalformedForm name form) =
+  "Malformed " ++ name ++ ": " ++ showSExp form
 
 type ThrowsError = Either SchemeError
 
