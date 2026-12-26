@@ -13,6 +13,8 @@ data SchemeError
     UnknownFunction String
   | -- | Name of the special form, and the malformed expression.
     MalformedForm String SExp
+  | -- | The cond expression in which no clause matched.
+    NoMatchingClause SExp
   deriving (Show, Eq)
 
 -- | Render an error as a message for the user.
@@ -28,6 +30,7 @@ showError (WrongType expected actual) =
 showError (UnknownFunction name) = "Unknown function: " ++ name
 showError (MalformedForm name form) =
   "Malformed " ++ name ++ ": " ++ showSExp form
+showError (NoMatchingClause cond) = "No matching clause: " ++ showSExp cond
 
 type ThrowsError = Either SchemeError
 

@@ -16,8 +16,7 @@ eval (List [Symbol "if", test, conseq, alt]) = do
   eval $ if isTruthy result then conseq else alt
 eval e@(List (Symbol "if" : _)) = throwError $ MalformedForm "if" e
 -- cond
-eval (List (Symbol "cond" : clauses@(_ : _))) = evalCond clauses
-eval e@(List [Symbol "cond"]) = throwError $ MalformedForm "cond" e
+eval e@(List (Symbol "cond" : clauses)) = evalCond e clauses
 -- function call
 eval (List (Symbol func : args)) = mapM eval args >>= apply func
 eval e = throwError $ MalformedForm "expression" e
@@ -27,17 +26,18 @@ isTruthy :: SExp -> Bool
 isTruthy (Bool False) = False
 isTruthy _ = True
 
--- | Try cond clauses in order. Each clause is @(test expression)@, and
--- the last one can be @(else expression)@.
-evalCond :: [SExp] -> ThrowsError SExp
-evalCond [] = return $ Bool False -- unspecified in R5RS
-evalCond [List [Symbol "else", e]] = eval e
-evalCond (clause@(List (Symbol "else" : _)) : _) =
+-- | Try the clauses of the given cond expression in order. Each clause is
+-- @(test expression)@, and the last one can be @(else expression)@.
+-- It is an error if no clause matches.
+evalCond :: SExp -> [SExp] -> ThrowsError SExp
+evalCond cond [] = throwError $ NoMatchingClause cond
+evalCond _ [List [Symbol "else", e]] = eval e
+evalCond _ (clause@(List (Symbol "else" : _)) : _) =
   throwError $ MalformedForm "cond clause" clause
-evalCond (List [test, e] : rest) = do
+evalCond cond (List [test, e] : rest) = do
   result <- eval test
-  if isTruthy result then eval e else evalCond rest
-evalCond (clause : _) = throwError $ MalformedForm "cond clause" clause
+  if isTruthy result then eval e else evalCond cond rest
+evalCond _ (clause : _) = throwError $ MalformedForm "cond clause" clause
 
 apply :: String -> [SExp] -> ThrowsError SExp
 apply func args =
