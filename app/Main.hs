@@ -33,5 +33,5 @@ repl = do
 
 evalAndPrint :: String -> IO ()
 evalAndPrint source = putStrLn $ case evalString source of
-  Left err -> "Error: " ++ render err
-  Right val -> render val
+  Left err -> "Error: " ++ showError err
+  Right val -> showSExp val

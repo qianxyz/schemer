@@ -61,11 +61,7 @@ library
                       Schemer.Eval,
                       Schemer.Error
     build-depends:    base ^>=4.20.2.0,
-                      parsec,
-                      vector,
-                      text,
-                      text-display,
-                      integer-roots
+                      parsec
     hs-source-dirs:   src
     default-language: GHC2021
 
