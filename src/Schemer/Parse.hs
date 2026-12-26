@@ -3,6 +3,7 @@ module Schemer.Parse
   )
 where
 
+import Control.Monad.Except (throwError)
 import Data.Char (isDigit)
 import Schemer.Error
 import Schemer.Types

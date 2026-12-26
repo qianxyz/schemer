@@ -1,5 +1,6 @@
 module Schemer.Error where
 
+import Control.Monad.Except (ExceptT)
 import Schemer.Types
 import Text.Parsec (ParseError)
 
@@ -34,5 +35,4 @@ showError (NoMatchingClause cond) = "No matching clause: " ++ showSExp cond
 
 type ThrowsError = Either SchemeError
 
-throwError :: SchemeError -> ThrowsError a
-throwError = Left
+type IOThrowsError = ExceptT SchemeError IO

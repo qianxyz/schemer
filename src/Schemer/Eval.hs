@@ -1,5 +1,6 @@
 module Schemer.Eval where
 
+import Control.Monad.Except (throwError)
 import Schemer.Error
 import Schemer.Types
 
