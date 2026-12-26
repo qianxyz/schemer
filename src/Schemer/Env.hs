@@ -4,7 +4,7 @@ import Control.Monad.Except (throwError)
 import Control.Monad.IO.Class (MonadIO (liftIO))
 import Data.IORef
 import Data.Maybe (isJust)
-import Schemer.Error (IOThrowsError)
+import Schemer.Error
 import Schemer.Types
 
 -- | An environment is a mutable mapping from names to mutable values.
@@ -21,4 +21,7 @@ isBound env name = readIORef env >>= return . isJust . lookup name
 getVar :: Env -> String -> IOThrowsError SExp
 getVar env name = do
   vars <- liftIO $ readIORef env
-  undefined
+  maybe
+    (throwError $ UnboundVariable name)
+    (liftIO . readIORef)
+    (lookup name vars)

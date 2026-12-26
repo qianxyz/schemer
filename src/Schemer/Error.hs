@@ -16,6 +16,8 @@ data SchemeError
     MalformedForm String SExp
   | -- | The cond expression in which no clause matched.
     NoMatchingClause SExp
+  | -- | Name of a variable that isn't defined.
+    UnboundVariable String
   deriving (Show, Eq)
 
 -- | Render an error as a message for the user.
@@ -32,6 +34,7 @@ showError (UnknownFunction name) = "Unknown function: " ++ name
 showError (MalformedForm name form) =
   "Malformed " ++ name ++ ": " ++ showSExp form
 showError (NoMatchingClause cond) = "No matching clause: " ++ showSExp cond
+showError (UnboundVariable name) = "Unbound variable: " ++ name
 
 type ThrowsError = Either SchemeError
 
