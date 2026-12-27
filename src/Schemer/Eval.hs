@@ -1,26 +1,28 @@
 module Schemer.Eval where
 
-import Control.Monad.Except (throwError)
+import Control.Monad.Except (liftEither, throwError)
+import Schemer.Env
 import Schemer.Error
 import Schemer.Types
 
-eval :: SExp -> ThrowsError SExp
-eval e@(Number _) = return e
-eval e@(String _) = return e
-eval e@(Bool _) = return e
+eval :: Env -> SExp -> IOThrowsError SExp
+eval _ e@(Number _) = return e
+eval _ e@(String _) = return e
+eval _ e@(Bool _) = return e
 -- quote
-eval (List [Symbol "quote", e]) = return e
-eval e@(List (Symbol "quote" : _)) = throwError $ MalformedForm "quote" e
+eval _ (List [Symbol "quote", e]) = return e
+eval _ e@(List (Symbol "quote" : _)) = throwError $ MalformedForm "quote" e
 -- if
-eval (List [Symbol "if", test, conseq, alt]) = do
-  result <- eval test
-  eval $ if isTruthy result then conseq else alt
-eval e@(List (Symbol "if" : _)) = throwError $ MalformedForm "if" e
+eval env (List [Symbol "if", test, conseq, alt]) = do
+  result <- eval env test
+  eval env $ if isTruthy result then conseq else alt
+eval _ e@(List (Symbol "if" : _)) = throwError $ MalformedForm "if" e
 -- cond
-eval e@(List (Symbol "cond" : clauses)) = evalCond e clauses
+eval env e@(List (Symbol "cond" : clauses)) = evalCond env e clauses
 -- function call
-eval (List (Symbol func : args)) = mapM eval args >>= apply func
-eval e = throwError $ MalformedForm "expression" e
+eval env (List (Symbol func : args)) =
+  mapM (eval env) args >>= liftEither . apply func
+eval _ e = throwError $ MalformedForm "expression" e
 
 -- | Every value except #f counts as true.
 isTruthy :: SExp -> Bool
@@ -30,15 +32,15 @@ isTruthy _ = True
 -- | Try the clauses of the given cond expression in order. Each clause is
 -- @(test expression)@, and the last one can be @(else expression)@.
 -- It is an error if no clause matches.
-evalCond :: SExp -> [SExp] -> ThrowsError SExp
-evalCond cond [] = throwError $ NoMatchingClause cond
-evalCond _ [List [Symbol "else", e]] = eval e
-evalCond _ (clause@(List (Symbol "else" : _)) : _) =
+evalCond :: Env -> SExp -> [SExp] -> IOThrowsError SExp
+evalCond _ cond [] = throwError $ NoMatchingClause cond
+evalCond env _ [List [Symbol "else", e]] = eval env e
+evalCond _ _ (clause@(List (Symbol "else" : _)) : _) =
   throwError $ MalformedForm "cond clause" clause
-evalCond cond (List [test, e] : rest) = do
-  result <- eval test
-  if isTruthy result then eval e else evalCond cond rest
-evalCond _ (clause : _) = throwError $ MalformedForm "cond clause" clause
+evalCond env cond (List [test, e] : rest) = do
+  result <- eval env test
+  if isTruthy result then eval env e else evalCond env cond rest
+evalCond _ _ (clause : _) = throwError $ MalformedForm "cond clause" clause
 
 apply :: String -> [SExp] -> ThrowsError SExp
 apply func args =
