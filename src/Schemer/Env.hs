@@ -46,6 +46,6 @@ setVar (frame : outer) name val = do
 
 -- | Add a new variable to the top level of the environment.
 defineVar :: Env -> String -> SExp -> IOThrowsError ()
-defineVar [] name _ = throwError $ UnboundVariable name -- unreachable
+defineVar [] _ _ = error "defineVar: environment has no frames"
 defineVar (frame : _) name val =
   liftIO $ modifyIORef frame (Map.insert name val)
