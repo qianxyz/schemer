@@ -44,8 +44,7 @@ setVar (frame : outer) name val = do
     then liftIO $ writeIORef frame (Map.insert name val vars)
     else setVar outer name val
 
--- | Add a new variable to the top level of the environment.
-defineVar :: Env -> String -> SExp -> IOThrowsError ()
+-- | Add a new variable to the innermost frame.
+defineVar :: Env -> String -> SExp -> IO ()
 defineVar [] _ _ = error "defineVar: environment has no frames"
-defineVar (frame : _) name val =
-  liftIO $ modifyIORef frame (Map.insert name val)
+defineVar (frame : _) name val = modifyIORef frame (Map.insert name val)
