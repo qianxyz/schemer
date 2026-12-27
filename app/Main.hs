@@ -12,15 +12,15 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
-    [] -> repl
-    [source] -> evalAndPrint source
+    [] -> nullEnv >>= repl
+    [source] -> nullEnv >>= \env -> evalAndPrint env source
     _ -> do
       hPutStrLn stderr "usage: schemer [EXPR]"
       exitFailure
 
 -- | Evaluate one line at a time until end of input.
-repl :: IO ()
-repl = do
+repl :: Env -> IO ()
+repl env = do
   putStr "schemer> "
   hFlush stdout
   done <- isEOF
@@ -28,10 +28,12 @@ repl = do
     then putStrLn ""
     else do
       line <- getLine
-      unless (all isSpace line) $ evalAndPrint line
-      repl
+      unless (all isSpace line) $ evalAndPrint env line
+      repl env
 
-evalAndPrint :: String -> IO ()
-evalAndPrint source = putStrLn $ case evalString source of
-  Left err -> "Error: " ++ showError err
-  Right val -> showSExp val
+evalAndPrint :: Env -> String -> IO ()
+evalAndPrint env source = do
+  result <- evalString env source
+  putStrLn $ case result of
+    Left err -> "Error: " ++ showError err
+    Right val -> showSExp val
