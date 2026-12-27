@@ -19,6 +19,11 @@ eval env (List [Symbol "define", Symbol name, e]) = do
   val <- eval env e
   liftIO $ defineVar env name val
   return $ Symbol name
+-- (define (f x ...) body) is short for (define f (lambda (x ...) body))
+eval env (List [Symbol "define", List (Symbol name : params), body]) =
+  eval env $ List [Symbol "define", Symbol name, lambda]
+  where
+    lambda = List [Symbol "lambda", List params, body]
 eval _ e@(List (Symbol "define" : _)) = throwError $ MalformedForm "define" e
 -- set!
 eval env (List [Symbol "set!", Symbol name, e]) = do
