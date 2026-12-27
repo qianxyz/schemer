@@ -1,4 +1,4 @@
-(load "04-nums.scm") ; for +, *, ^
+(load "04-nums.scm") ; for ^
 
 '(n + 3)
 
@@ -92,8 +92,8 @@
   (lambda (n)
     (cdr n)))
 
-(define o+
+(define lo+
   (lambda (n m)
     (cond
       ((sero? m) n)
-      (else (edd1 (o+ n (zub1 m)))))))
+      (else (edd1 (lo+ n (zub1 m)))))))

@@ -1,3 +1,5 @@
+(load "stdlib.scm")
+
 (define lat? ; list of atoms
   (lambda (l)
     (cond

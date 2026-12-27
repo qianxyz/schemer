@@ -1,4 +1,4 @@
-(load "04-nums.scm")  ; for =, length, *, /
+(load "04-nums.scm")  ; for length, ^, o/
 (load "05-stars.scm") ; for equal?
 
 (define rember-f
@@ -176,7 +176,7 @@
 
 (multiinsertLR&co 'salty 'fish 'chips '(chips and fish or fish and chips) list)
 
-(define even? (lambda (n) (= n (* 2 (/ n 2)))))
+(define even? (lambda (n) (= n (* 2 (o/ n 2)))))
 
 (define evens-only*
   (lambda (l)

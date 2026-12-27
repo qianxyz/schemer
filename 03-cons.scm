@@ -1,3 +1,5 @@
+(load "stdlib.scm")
+
 (define rember ; remove member
   (lambda (a lat)
     (cond
