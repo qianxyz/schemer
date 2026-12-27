@@ -82,10 +82,6 @@ def standard_env() -> Env:
         if isinstance(y, List): return [x] + y
         raise ValueError(f"the second argument to cons must be a list, got {schemestr(y)}")
 
-    def _is_null(x):
-        if isinstance(x, List): return x == []
-        raise ValueError(f"null? is defined only for lists, got {schemestr(x)}")
-
     def _is_eq(x, y):
         if isinstance(x, Symbol | bool) and isinstance(y, Symbol | bool): return x == y
         raise ValueError(
@@ -97,13 +93,14 @@ def standard_env() -> Env:
         "car":   _car,
         "cdr":   _cdr,
         "cons":  _cons,
-        "null?": _is_null,
-        "atom?": lambda x: not isinstance(x, List),
+        "null?": lambda x: x == [],
+        "pair?": lambda x: isinstance(x, List) and x != [],
         "eq?":   _is_eq,
 
-        "add1":    lambda n: n + 1,
-        "sub1":    lambda n: n - 1,
-        "zero?":   lambda n: n == 0,
+        "+": lambda x, y: x + y,
+        "-": lambda x, y: x - y,
+        "*": lambda x, y: x * y,
+        "=": lambda x, y: x == y,
         "number?": lambda n: isinstance(n, Number) and not isinstance(n, bool),
 
         "list": lambda *x: list(x),
@@ -119,6 +116,9 @@ def eval(x: Exp, env: Env) -> Exp:
     op, *args = x
     if op == "quote":
         return args[0]
+    elif op == "if":
+        test, conseq, alt = args
+        return eval(alt if eval(test, env) is False else conseq, env)
     elif op == "cond":
         for test, exp in args:
             # in Scheme only #f is false
