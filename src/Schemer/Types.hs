@@ -37,6 +37,8 @@ data SExp
   | List [SExp]
   | -- | A built-in function, with its name.
     Primitive String ([SExp] -> ThrowsError SExp)
+  | -- | A user-defined function, with parameters, body and closure.
+    Lambda [String] SExp Env
 
 -- | Render an expression in Scheme syntax.
 showSExp :: SExp -> String
@@ -49,6 +51,7 @@ showSExp (Bool True) = "#t"
 showSExp (Bool False) = "#f"
 showSExp (List exps) = "(" ++ unwords (map showSExp exps) ++ ")"
 showSExp (Primitive name _) = "#<primitive " ++ name ++ ">"
+showSExp (Lambda params _ _) = "#<lambda (" ++ unwords params ++ ")>"
 
 -- | A frame is a mutable map from names to values.
 type Frame = IORef (Map String SExp)

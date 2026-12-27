@@ -32,12 +32,20 @@ eval env (List [Symbol "if", test, conseq, alt]) = do
 eval _ e@(List (Symbol "if" : _)) = throwError $ MalformedForm "if" e
 -- cond
 eval env e@(List (Symbol "cond" : clauses)) = evalCond env e clauses
+-- lambda
+eval env (List [Symbol "lambda", List params, body])
+  | Just names <- mapM symbolName params = return $ Lambda names body env
+eval _ e@(List (Symbol "lambda" : _)) = throwError $ MalformedForm "lambda" e
 -- function call
 eval env (List (func : args)) = do
   f <- eval env func
   vals <- mapM (eval env) args
   apply f vals
 eval _ e = throwError $ MalformedForm "expression" e
+
+symbolName :: SExp -> Maybe String
+symbolName (Symbol name) = Just name
+symbolName _ = Nothing
 
 -- | Every value except #f counts as true.
 isTruthy :: SExp -> Bool
@@ -60,6 +68,12 @@ evalCond _ _ (clause : _) = throwError $ MalformedForm "cond clause" clause
 -- | Call a function value with evaluated arguments.
 apply :: SExp -> [SExp] -> IOThrowsError SExp
 apply (Primitive _ f) args = liftEither $ f args
+apply (Lambda params body closure) args
+  | length params /= length args =
+      throwError $ WrongArgCount (length params) args
+  | otherwise = do
+      env <- liftIO $ extendEnv (zip params args) closure
+      eval env body
 apply e _ = throwError $ NotAFunction e
 
 -- | Create an environment containing the primitives.
@@ -136,8 +150,8 @@ cons :: SExp -> SExp -> ThrowsError SExp
 cons x (List xs) = return $ List (x : xs)
 cons _ e = throwError $ WrongType "list" e
 
--- | @eq?@: non-empty lists and strings are never equal, since we don't
--- track the identity of objects.
+-- | @eq?@: non-empty lists, strings and lambdas are never equal,
+-- since we don't track the identity of objects.
 eq :: SExp -> SExp -> Bool
 eq (Symbol a) (Symbol b) = a == b
 eq (Number a) (Number b) = a == b
