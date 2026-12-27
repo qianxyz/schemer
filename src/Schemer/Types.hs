@@ -37,6 +37,8 @@ data SExp
   | List [SExp]
   | -- | A built-in function, with its name.
     Primitive String ([SExp] -> ThrowsError SExp)
+  | -- | A built-in function that can perform IO, with its name.
+    IOPrimitive String ([SExp] -> IOThrowsError SExp)
   | -- | A user-defined function, with parameters, body and closure.
     Lambda [String] SExp Env
 
@@ -51,6 +53,7 @@ showSExp (Bool True) = "#t"
 showSExp (Bool False) = "#f"
 showSExp (List exps) = "(" ++ unwords (map showSExp exps) ++ ")"
 showSExp (Primitive name _) = "#<primitive " ++ name ++ ">"
+showSExp (IOPrimitive name _) = "#<primitive " ++ name ++ ">"
 showSExp (Lambda params _ _) = "#<lambda (" ++ unwords params ++ ")>"
 
 -- | A frame is a mutable map from names to values.
@@ -103,6 +106,8 @@ data SchemeError
     NoMatchingClause SExp
   | -- | Name of a variable that isn't defined.
     UnboundVariable String
+  | -- | A file that couldn't be read.
+    FileError IOError
 
 -- | Render an error as a message for the user.
 showError :: SchemeError -> String
@@ -119,6 +124,7 @@ showError (MalformedForm name form) =
   "Malformed " ++ name ++ ": " ++ showSExp form
 showError (NoMatchingClause cond) = "No matching clause: " ++ showSExp cond
 showError (UnboundVariable name) = "Unbound variable: " ++ name
+showError (FileError e) = "Cannot read file: " ++ show e
 
 -- | A pure computation that may fail.
 type ThrowsError = Either SchemeError

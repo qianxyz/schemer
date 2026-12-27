@@ -1,8 +1,12 @@
 module Schemer.Eval where
 
+import Control.Monad (foldM)
 import Control.Monad.Except (liftEither, throwError)
 import Control.Monad.IO.Class (liftIO)
+import Schemer.Parse (readExprs)
 import Schemer.Types
+import System.IO (readFile')
+import System.IO.Error (tryIOError)
 
 eval :: Env -> SExp -> IOThrowsError SExp
 eval _ e@(Number _) = return e
@@ -86,9 +90,28 @@ evalOr env (e : es) = do
   result <- eval env e
   if isTruthy result then return result else evalOr env es
 
+-- | Evaluate the expressions of a file in an environment, stopping at the
+-- first error. Returns the last value, or #t if there are no expressions.
+load :: Env -> [SExp] -> IOThrowsError SExp
+load env [String path] = do
+  source <- readSource path
+  exprs <- liftEither $ readExprs source
+  foldM (\_ e -> eval env e) (Bool True) exprs
+load _ [e] = throwError $ WrongType "string" e
+load _ args = throwError $ WrongArgCount 1 args
+
+-- | Read a file, turning a failure into a Scheme error.
+readSource :: FilePath -> IOThrowsError String
+readSource path = do
+  result <- liftIO $ tryIOError $ readFile' path
+  case result of
+    Left err -> throwError $ FileError err
+    Right text -> return text
+
 -- | Call a function value with evaluated arguments.
 apply :: SExp -> [SExp] -> IOThrowsError SExp
 apply (Primitive _ f) args = liftEither $ f args
+apply (IOPrimitive _ f) args = f args
 apply (Lambda params body closure) args
   | length params /= length args =
       throwError $ WrongArgCount (length params) args
@@ -99,8 +122,11 @@ apply e _ = throwError $ NotAFunction e
 
 -- | Create an environment containing the primitives.
 primitiveEnv :: IO Env
-primitiveEnv =
-  extendEnv [(name, Primitive name f) | (name, f) <- primitives] []
+primitiveEnv = do
+  env <- extendEnv [(name, Primitive name f) | (name, f) <- primitives] []
+  -- load always uses this environment, wherever it is called from
+  defineVar env "load" $ IOPrimitive "load" (load env)
+  return env
 
 primitives :: [(String, [SExp] -> ThrowsError SExp)]
 primitives =
@@ -179,4 +205,5 @@ eq (Number a) (Number b) = a == b
 eq (Bool a) (Bool b) = a == b
 eq (List []) (List []) = True
 eq (Primitive a _) (Primitive b _) = a == b
+eq (IOPrimitive a _) (IOPrimitive b _) = a == b
 eq _ _ = False
