@@ -7,14 +7,13 @@ module Schemer
 
     -- * Running code
     Env,
-    nullEnv,
+    primitiveEnv,
     evalString,
   )
 where
 
 import Control.Monad.Except (liftEither, runExceptT)
-import Schemer.Env
-import Schemer.Error
+import Schemer.Env (Env)
 import Schemer.Eval
 import Schemer.Parse
 import Schemer.Types

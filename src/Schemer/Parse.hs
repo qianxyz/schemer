@@ -5,7 +5,6 @@ where
 
 import Control.Monad.Except (throwError)
 import Data.Char (isDigit)
-import Schemer.Error
 import Schemer.Types
 import Text.Parsec
 import Text.Parsec.String (Parser)

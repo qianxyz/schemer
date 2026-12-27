@@ -59,7 +59,6 @@ library
                       Schemer.Parse,
                       Schemer.Types,
                       Schemer.Eval,
-                      Schemer.Error,
                       Schemer.Env
     build-depends:    base ^>=4.20.2.0,
                       parsec,

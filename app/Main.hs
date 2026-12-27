@@ -12,8 +12,8 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
-    [] -> nullEnv >>= repl
-    [source] -> nullEnv >>= \env -> evalAndPrint env source
+    [] -> primitiveEnv >>= repl
+    [source] -> primitiveEnv >>= \env -> evalAndPrint env source
     _ -> do
       hPutStrLn stderr "usage: schemer [EXPR]"
       exitFailure

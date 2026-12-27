@@ -3,7 +3,6 @@ module Schemer.Eval where
 import Control.Monad.Except (liftEither, throwError)
 import Control.Monad.IO.Class (liftIO)
 import Schemer.Env
-import Schemer.Error
 import Schemer.Types
 
 eval :: Env -> SExp -> IOThrowsError SExp
@@ -35,8 +34,10 @@ eval _ e@(List (Symbol "if" : _)) = throwError $ MalformedForm "if" e
 -- cond
 eval env e@(List (Symbol "cond" : clauses)) = evalCond env e clauses
 -- function call
-eval env (List (Symbol func : args)) =
-  mapM (eval env) args >>= liftEither . apply func
+eval env (List (func : args)) = do
+  f <- eval env func
+  vals <- mapM (eval env) args
+  apply f vals
 eval _ e = throwError $ MalformedForm "expression" e
 
 -- | Every value except #f counts as true.
@@ -57,9 +58,15 @@ evalCond env cond (List [test, e] : rest) = do
   if isTruthy result then eval env e else evalCond env cond rest
 evalCond _ _ (clause : _) = throwError $ MalformedForm "cond clause" clause
 
-apply :: String -> [SExp] -> ThrowsError SExp
-apply func args =
-  maybe (throwError $ UnknownFunction func) ($ args) $ lookup func primitives
+-- | Call a function value with evaluated arguments.
+apply :: SExp -> [SExp] -> IOThrowsError SExp
+apply (Primitive _ f) args = liftEither $ f args
+apply e _ = throwError $ NotAFunction e
+
+-- | Create an environment containing the primitives.
+primitiveEnv :: IO Env
+primitiveEnv =
+  extendEnv [(name, Primitive name f) | (name, f) <- primitives] []
 
 primitives :: [(String, [SExp] -> ThrowsError SExp)]
 primitives =
@@ -137,4 +144,5 @@ eq (Symbol a) (Symbol b) = a == b
 eq (Number a) (Number b) = a == b
 eq (Bool a) (Bool b) = a == b
 eq (List []) (List []) = True
+eq (Primitive a _) (Primitive b _) = a == b
 eq _ _ = False

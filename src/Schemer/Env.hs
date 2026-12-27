@@ -5,7 +5,6 @@ import Control.Monad.IO.Class (MonadIO (liftIO))
 import Data.IORef
 import Data.Map (Map)
 import Data.Map qualified as Map
-import Schemer.Error
 import Schemer.Types
 
 -- | A frame is a mutable map from names to values.
@@ -13,12 +12,6 @@ type Frame = IORef (Map String SExp)
 
 -- | An environment is a chain of frames.
 type Env = [Frame]
-
--- | Create an empty environment.
-nullEnv :: IO Env
-nullEnv = do
-  frame <- newIORef Map.empty
-  return [frame]
 
 -- | Create an environment from bindings and a parent environment.
 extendEnv :: [(String, SExp)] -> Env -> IO Env
