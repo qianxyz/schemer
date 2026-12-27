@@ -3,6 +3,7 @@ module Schemer.Parse
   )
 where
 
+import Control.Monad (void)
 import Control.Monad.Except (throwError)
 import Data.Char (isDigit)
 import Schemer.Types
@@ -35,15 +36,19 @@ parseSymbolOrNumber = do
 parseBool :: Parser SExp
 parseBool = char '#' >> (Bool True <$ char 't' <|> Bool False <$ char 'f')
 
--- | Parse a list of expressions separated by spaces and enclosed by @()@.
--- Spaces are allowed after @(@ and before @)@.
+-- | Parse a list of expressions separated by blanks and enclosed by @()@.
+-- Blanks are allowed after @(@ and before @)@.
 parseList :: Parser SExp
 parseList =
-  List <$> between (char '(' >> spaces) (char ')') (sepEndBy parseExpr spaces1)
+  List
+    <$> between
+      (char '(' >> skipMany blank)
+      (char ')')
+      (sepEndBy parseExpr (skipMany1 blank))
 
--- | Parse one or more spaces.
-spaces1 :: Parser ()
-spaces1 = skipMany1 space
+-- | Parse a single space or a comment (to the end of the line).
+blank :: Parser ()
+blank = void space <|> (char ';' >> skipMany (noneOf "\n"))
 
 -- | Parse a quoted expression @'e@, returning @(quote e)@.
 parseQuoted :: Parser SExp
@@ -62,6 +67,6 @@ parseExpr =
 -- | Parse source holding exactly one expression.
 readExpr :: String -> ThrowsError SExp
 readExpr input =
-  case parse (spaces *> parseExpr <* spaces <* eof) "scheme" input of
+  case parse (skipMany blank *> parseExpr <* skipMany blank <* eof) "scheme" input of
     Left err -> throwError $ ParseError err
     Right val -> return val
