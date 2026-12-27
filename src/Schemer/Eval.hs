@@ -32,6 +32,9 @@ eval env (List [Symbol "if", test, conseq, alt]) = do
 eval _ e@(List (Symbol "if" : _)) = throwError $ MalformedForm "if" e
 -- cond
 eval env e@(List (Symbol "cond" : clauses)) = evalCond env e clauses
+-- and, or
+eval env (List (Symbol "and" : es)) = evalAnd env es
+eval env (List (Symbol "or" : es)) = evalOr env es
 -- lambda
 eval env (List [Symbol "lambda", List params, body])
   | Just names <- mapM symbolName params = return $ Lambda names body env
@@ -64,6 +67,24 @@ evalCond env cond (List [test, e] : rest) = do
   result <- eval env test
   if isTruthy result then eval env e else evalCond env cond rest
 evalCond _ _ (clause : _) = throwError $ MalformedForm "cond clause" clause
+
+-- | Evaluate expressions in order, stopping at the first false one.
+-- Returns the last value evaluated, or #t if there are no expressions.
+evalAnd :: Env -> [SExp] -> IOThrowsError SExp
+evalAnd _ [] = return $ Bool True
+evalAnd env [e] = eval env e
+evalAnd env (e : es) = do
+  result <- eval env e
+  if isTruthy result then evalAnd env es else return result
+
+-- | Evaluate expressions in order, stopping at the first true one.
+-- Returns the last value evaluated, or #f if there are no expressions.
+evalOr :: Env -> [SExp] -> IOThrowsError SExp
+evalOr _ [] = return $ Bool False
+evalOr env [e] = eval env e
+evalOr env (e : es) = do
+  result <- eval env e
+  if isTruthy result then return result else evalOr env es
 
 -- | Call a function value with evaluated arguments.
 apply :: SExp -> [SExp] -> IOThrowsError SExp
