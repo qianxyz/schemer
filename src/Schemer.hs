@@ -13,7 +13,6 @@ module Schemer
 where
 
 import Control.Monad.Except (liftEither, runExceptT)
-import Schemer.Env (Env)
 import Schemer.Eval
 import Schemer.Parse
 import Schemer.Types

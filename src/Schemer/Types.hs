@@ -3,6 +3,14 @@ module Schemer.Types
     SExp (..),
     showSExp,
 
+    -- * Environments
+    Frame,
+    Env,
+    extendEnv,
+    getVar,
+    setVar,
+    defineVar,
+
     -- * Errors
     SchemeError (..),
     showError,
@@ -14,7 +22,11 @@ module Schemer.Types
   )
 where
 
-import Control.Monad.Except (ExceptT)
+import Control.Monad.Except (ExceptT, throwError)
+import Control.Monad.IO.Class (liftIO)
+import Data.IORef
+import Data.Map (Map)
+import Data.Map qualified as Map
 import Text.Parsec (ParseError)
 
 data SExp
@@ -37,6 +49,41 @@ showSExp (Bool True) = "#t"
 showSExp (Bool False) = "#f"
 showSExp (List exps) = "(" ++ unwords (map showSExp exps) ++ ")"
 showSExp (Primitive name _) = "#<primitive " ++ name ++ ">"
+
+-- | A frame is a mutable map from names to values.
+type Frame = IORef (Map String SExp)
+
+-- | An environment is a chain of frames.
+type Env = [Frame]
+
+-- | Create an environment from bindings and a parent environment.
+extendEnv :: [(String, SExp)] -> Env -> IO Env
+extendEnv params env = do
+  frame <- newIORef (Map.fromList params)
+  return (frame : env)
+
+-- | Lookup a variable from the environment.
+getVar :: Env -> String -> IOThrowsError SExp
+getVar [] name = throwError $ UnboundVariable name
+getVar (frame : outer) name = do
+  vars <- liftIO $ readIORef frame
+  case Map.lookup name vars of
+    Just val -> return val
+    Nothing -> getVar outer name
+
+-- | Set a variable to some value, throw an error if unbound.
+setVar :: Env -> String -> SExp -> IOThrowsError ()
+setVar [] name _ = throwError $ UnboundVariable name
+setVar (frame : outer) name val = do
+  vars <- liftIO $ readIORef frame
+  if Map.member name vars
+    then liftIO $ writeIORef frame (Map.insert name val vars)
+    else setVar outer name val
+
+-- | Add a new variable to the innermost frame.
+defineVar :: Env -> String -> SExp -> IO ()
+defineVar [] _ _ = error "defineVar: environment has no frames"
+defineVar (frame : _) name val = modifyIORef frame (Map.insert name val)
 
 -- | An error in a Scheme program.
 data SchemeError

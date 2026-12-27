@@ -2,7 +2,6 @@ module Schemer.Eval where
 
 import Control.Monad.Except (liftEither, throwError)
 import Control.Monad.IO.Class (liftIO)
-import Schemer.Env
 import Schemer.Types
 
 eval :: Env -> SExp -> IOThrowsError SExp
