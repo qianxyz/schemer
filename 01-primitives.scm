@@ -1,3 +1,5 @@
+(load "stdlib.scm")
+
 ; quote
 (quote atom)
 (quote 1942)

@@ -2,7 +2,7 @@
   (lambda (a lat)
     (keep-looking a (pick 1 lat) lat)))
 
-(load "04-nums.scm") ; for pick
+(load "04-nums.scm") ; for pick, one?, length, o/
 
 (define keep-looking
   (lambda (a sorn lat) ; symbol or number
@@ -69,13 +69,13 @@
 ; shuffle is not total
 
 ; copied over
-(define even? (lambda (n) (= n (* 2 (/ n 2)))))
+(define even? (lambda (n) (= n (* 2 (o/ n 2)))))
 
 (define C ; Collatz conjecture
   (lambda (n)
     (cond
       ((one? n) 1)
-      ((even? n) (C (/ n 2)))
+      ((even? n) (C (o/ n 2)))
       (else (C (add1 (* 3 n)))))))
 
 (define A ; Ackermann function (total)

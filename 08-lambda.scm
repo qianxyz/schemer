@@ -1,4 +1,4 @@
-(load "04-nums.scm")  ; for =, length, *, /
+(load "04-nums.scm")  ; for length, ^, o/
 (load "05-stars.scm") ; for equal?
 
 (define rember-f
@@ -75,7 +75,7 @@
 (define seqrem (lambda (new old l) l))
 (define rember (lambda (a l) ((insert-g seqrem) #f a l))) ; placeholder #f
 
-(load "06-reprs.scm") ; for operator, 1st-sub-exp, 2nd-sub-exp
+(load "06-reprs.scm") ; for operator, fst-sub-exp, snd-sub-exp
 
 (define atom-to-function
   (lambda (x)
@@ -90,8 +90,8 @@
       ((atom? nexp) nexp)
       (else
        ((atom-to-function (operator nexp))
-        (value (1st-sub-exp nexp))
-        (value (2nd-sub-exp nexp)))))))
+        (value (fst-sub-exp nexp))
+        (value (snd-sub-exp nexp)))))))
 
 (define multirember-f
   (lambda (test?)
@@ -176,7 +176,7 @@
 
 (multiinsertLR&co 'salty 'fish 'chips '(chips and fish or fish and chips) list)
 
-(define even? (lambda (n) (= n (* 2 (/ n 2)))))
+(define even? (lambda (n) (= n (* 2 (o/ n 2)))))
 
 (define evens-only*
   (lambda (l)

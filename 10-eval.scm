@@ -1,3 +1,5 @@
+(load "stdlib.scm")
+
 (define first (lambda (p) (car p)))
 (define second (lambda (p) (car (cdr p))))
 (define third (lambda (p) (car (cdr (cdr p)))))

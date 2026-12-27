@@ -1,3 +1,5 @@
+(load "stdlib.scm")
+
 (atom? 14)
 
 (add1 67)
@@ -5,99 +7,99 @@
 (zero? 0)
 (zero? 1492)
 
-(define +
+(define o+
   (lambda (n m)
     (cond
       ((zero? m) n)
-      (else (add1 (+ n (sub1 m)))))))
+      (else (add1 (o+ n (sub1 m)))))))
 
-(+ 46 12)
+(o+ 46 12)
 
-(define -
+(define o-
   (lambda (n m)
     (cond
       ((zero? m) n)
-      (else (sub1 (- n (sub1 m)))))))
+      (else (sub1 (o- n (sub1 m)))))))
 
-(- 14 3)
-(- 17 9)
+(o- 14 3)
+(o- 17 9)
 
 (define addtup
   (lambda (tup)
     (cond
       ((null? tup) 0)
-      (else (+ (car tup) (addtup (cdr tup)))))))
+      (else (o+ (car tup) (addtup (cdr tup)))))))
 
 (addtup '(3 5 2 8))
 (addtup '(15 6 7 12 3))
 
-(define *
+(define o*
   (lambda (n m)
     (cond
       ((zero? m) 0)
-      (else (+ n (* n (sub1 m)))))))
+      (else (o+ n (o* n (sub1 m)))))))
 
-(* 12 3)
+(o* 12 3)
 
 (define tup+
   (lambda (tup1 tup2)
     (cond
       ((null? tup1) tup2)
       ((null? tup2) tup1)
-      (else (cons (+ (car tup1) (car tup2))
+      (else (cons (o+ (car tup1) (car tup2))
                   (tup+ (cdr tup1) (cdr tup2)))))))
 
 (tup+ '(3 7) '(4 6))
 (tup+ '(3 7) '(4 6 8 1))
 (tup+ '(3 7 8 1) '(4 6))
 
-(define >
+(define o>
   (lambda (n m)
     (cond
       ((zero? n) #f)
       ((zero? m) #t)
-      (else (> (sub1 n) (sub1 m))))))
+      (else (o> (sub1 n) (sub1 m))))))
 
-(> 12 133)
-(> 120 11)
-(> 3 3)
+(o> 12 133)
+(o> 120 11)
+(o> 3 3)
 
-(define <
+(define o<
   (lambda (n m)
     (cond
       ((zero? m) #f)
       ((zero? n) #t)
-      (else (< (sub1 n) (sub1 m))))))
-; (define < (lambda (n m) (> m n)))
+      (else (o< (sub1 n) (sub1 m))))))
+; (define o< (lambda (n m) (o> m n)))
 
-(< 4 6)
-(< 8 3)
-(< 6 6)
+(o< 4 6)
+(o< 8 3)
+(o< 6 6)
 
-(define =
+(define o=
   (lambda (n m)
     (cond
-      ((> n m) #f)
-      ((< n m) #f)
+      ((o> n m) #f)
+      ((o< n m) #f)
       (else #t))))
 
 (define ^
   (lambda (n m)
     (cond
       ((zero? m) 1)
-      (else (* n (^ n (sub1 m)))))))
+      (else (o* n (^ n (sub1 m)))))))
 
 (^ 1 1)
 (^ 2 3)
 (^ 5 3)
 
-(define /
+(define o/
   (lambda (n m)
     (cond
-      ((< n m) 0)
-      (else (add1 (/ (- n m) m))))))
+      ((o< n m) 0)
+      (else (add1 (o/ (o- n m) m))))))
 
-(/ 15 4)
+(o/ 15 4)
 
 (define length
   (lambda (lat)
@@ -148,7 +150,7 @@
 (define eqan? ; equal atoms and numbers
   (lambda (a1 a2)
     (cond
-      ((and (number? a1) (number? a2)) (= a1 a2))
+      ((and (number? a1) (number? a2)) (o= a1 a2))
       ((or (number? a1) (number? a2)) #f)
       (else (eq? a1 a2)))))
 
@@ -159,4 +161,4 @@
       ((eqan? a (car lat)) (add1 (occur a (cdr lat))))
       (else (occur a (cdr lat))))))
 
-(define one? (lambda (n) (= n 1)))
+(define one? (lambda (n) (o= n 1)))
