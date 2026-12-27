@@ -1,5 +1,5 @@
 module Schemer.Parse
-  ( readExpr,
+  ( readExprs,
   )
 where
 
@@ -36,15 +36,15 @@ parseSymbolOrNumber = do
 parseBool :: Parser SExp
 parseBool = char '#' >> (Bool True <$ char 't' <|> Bool False <$ char 'f')
 
--- | Parse a list of expressions separated by blanks and enclosed by @()@.
+-- | Parse expressions separated and optionally ended by blanks.
+parseExprs :: Parser [SExp]
+parseExprs = sepEndBy parseExpr (skipMany1 blank)
+
+-- | Parse a list of expressions enclosed by @()@.
 -- Blanks are allowed after @(@ and before @)@.
 parseList :: Parser SExp
 parseList =
-  List
-    <$> between
-      (char '(' >> skipMany blank)
-      (char ')')
-      (sepEndBy parseExpr (skipMany1 blank))
+  List <$> between (char '(' >> skipMany blank) (char ')') parseExprs
 
 -- | Parse a single space or a comment (to the end of the line).
 blank :: Parser ()
@@ -64,9 +64,9 @@ parseExpr =
     <|> parseQuoted
     <|> parseList
 
--- | Parse source holding exactly one expression.
-readExpr :: String -> ThrowsError SExp
-readExpr input =
-  case parse (skipMany blank *> parseExpr <* skipMany blank <* eof) "scheme" input of
+-- | Parse source holding zero or more expressions.
+readExprs :: String -> ThrowsError [SExp]
+readExprs input =
+  case parse (skipMany blank *> parseExprs <* eof) "scheme" input of
     Left err -> throwError $ ParseError err
     Right val -> return val

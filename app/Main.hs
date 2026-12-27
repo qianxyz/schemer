@@ -1,7 +1,5 @@
 module Main (main) where
 
-import Control.Monad (unless)
-import Data.Char (isSpace)
 import Schemer
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
@@ -28,12 +26,12 @@ repl env = do
     then putStrLn ""
     else do
       line <- getLine
-      unless (all isSpace line) $ evalAndPrint env line
+      evalAndPrint env line
       repl env
 
 evalAndPrint :: Env -> String -> IO ()
 evalAndPrint env source = do
   result <- evalString env source
-  putStrLn $ case result of
-    Left err -> "Error: " ++ showError err
-    Right val -> showSExp val
+  case result of
+    Left err -> putStrLn $ "Error: " ++ showError err
+    Right vals -> mapM_ (putStrLn . showSExp) vals
