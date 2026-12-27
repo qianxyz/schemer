@@ -1,6 +1,7 @@
 module Schemer.Eval where
 
 import Control.Monad.Except (liftEither, throwError)
+import Control.Monad.IO.Class (liftIO)
 import Schemer.Env
 import Schemer.Error
 import Schemer.Types
@@ -9,6 +10,20 @@ eval :: Env -> SExp -> IOThrowsError SExp
 eval _ e@(Number _) = return e
 eval _ e@(String _) = return e
 eval _ e@(Bool _) = return e
+-- variable
+eval env (Symbol name) = getVar env name
+-- define
+eval env (List [Symbol "define", Symbol name, e]) = do
+  val <- eval env e
+  liftIO $ defineVar env name val
+  return $ Symbol name
+eval _ e@(List (Symbol "define" : _)) = throwError $ MalformedForm "define" e
+-- set!
+eval env (List [Symbol "set!", Symbol name, e]) = do
+  val <- eval env e
+  setVar env name val
+  return $ Symbol name
+eval _ e@(List (Symbol "set!" : _)) = throwError $ MalformedForm "set!" e
 -- quote
 eval _ (List [Symbol "quote", e]) = return e
 eval _ e@(List (Symbol "quote" : _)) = throwError $ MalformedForm "quote" e
