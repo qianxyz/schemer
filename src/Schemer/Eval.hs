@@ -147,6 +147,7 @@ primitives =
     ("car", unary car),
     ("cdr", unary cdr),
     ("cons", binary cons),
+    ("list", return . List),
     ("null?", unary $ return . Bool . isNull),
     ("pair?", unary $ return . Bool . isPair),
     -- equivalence
