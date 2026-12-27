@@ -35,10 +35,10 @@
 '(+ (* 3 6) (^ 8 2))
 
 ; helpers for prefix representations
-(define 1st-sub-exp
+(define fst-sub-exp
   (lambda (aexp)
     (car (cdr aexp))))
-(define 2nd-sub-exp
+(define snd-sub-exp
   (lambda (aexp)
     (car (cdr (cdr aexp)))))
 (define operator
@@ -51,21 +51,21 @@
     (cond
       ((atom? nexp) nexp)
       ((eq? (operator nexp) '+)
-       (+ (value (1st-sub-exp nexp))
-          (value (2nd-sub-exp nexp))))
+       (+ (value (fst-sub-exp nexp))
+          (value (snd-sub-exp nexp))))
       ((eq? (operator nexp) '*)
-       (* (value (1st-sub-exp nexp))
-          (value (2nd-sub-exp nexp))))
+       (* (value (fst-sub-exp nexp))
+          (value (snd-sub-exp nexp))))
       (else
-       (^ (value (1st-sub-exp nexp))
-          (value (2nd-sub-exp nexp)))))))
+       (^ (value (fst-sub-exp nexp))
+          (value (snd-sub-exp nexp)))))))
 
 (value '1)
 (value '(+ 3 4))
 (value '(+ (* 3 6) (^ 8 2)))
 
 ; helpers for infix; shadows the previous define
-(define 1st-sub-exp
+(define fst-sub-exp
   (lambda (aexp)
     (car aexp)))
 (define operator
