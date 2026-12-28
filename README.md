@@ -4,6 +4,25 @@ Code examples from *The Little Schemer*, and two small Scheme interpreters (in P
 
 The interpreters support a small subset of Scheme, with just enough features for the book. Functions that the book takes for granted, like `atom?` and `add1`, are defined in `stdlib.scm`.
 
+## Usage
+
+### Python
+
+```sh
+python3 scheme.py                  # start the REPL
+python3 scheme.py source.scm       # run a file; add -i to start the REPL afterwards
+```
+
+### Haskell
+
+```sh
+cabal build
+cabal run schemer                              # start the REPL
+cabal run schemer -- FILE                      # run a file
+cabal run schemer -- -c '(display (+ 1 2))'    # run code
+cabal run schemer -- -i source.scm             # run a file, then start the REPL
+```
+
 ## References
 
 - [The Little Schemer](https://mitpress.mit.edu/9780262560993/the-little-schemer/) - the book, from MIT Press

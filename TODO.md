@@ -7,7 +7,6 @@ Things to do for the Haskell interpreter.
 - [ ] Golden tests: run `schemer FILE` on a few programs and compare the output with saved files.
   - Write a few interesting programs that together cover most of the language, like `integrate-system` in the R5RS example section.
   - Some can be adapted from the book, like the Y combinator and `value`.
-- [ ] README: how to build and run.
 
 ## Improvements
 
