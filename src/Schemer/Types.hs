@@ -40,7 +40,7 @@ data SExp
   | -- | A built-in function that can perform IO, with its name.
     IOPrimitive String ([SExp] -> IOThrowsError SExp)
   | -- | A user-defined function, with parameters, body and closure.
-    Lambda [String] SExp Env
+    Lambda [String] [SExp] Env
 
 -- | Render an expression in Scheme syntax.
 showSExp :: SExp -> String

@@ -19,11 +19,11 @@ eval env (List [Symbol "define", Symbol name, e]) = do
   val <- eval env e
   liftIO $ defineVar env name val
   return $ Symbol name
--- (define (f x ...) body) is short for (define f (lambda (x ...) body))
-eval env (List [Symbol "define", List (Symbol name : params), body]) =
+-- (define (f x ...) body ...) is short for (define f (lambda (x ...) body ...))
+eval env (List (Symbol "define" : List (Symbol name : params) : body@(_ : _))) =
   eval env $ List [Symbol "define", Symbol name, lambda]
   where
-    lambda = List [Symbol "lambda", List params, body]
+    lambda = List $ Symbol "lambda" : List params : body
 eval _ e@(List (Symbol "define" : _)) = throwError $ MalformedForm "define" e
 -- set!
 eval env (List [Symbol "set!", Symbol name, e]) = do
@@ -45,7 +45,7 @@ eval env e@(List (Symbol "cond" : clauses)) = evalCond env e clauses
 eval env (List (Symbol "and" : es)) = evalAnd env es
 eval env (List (Symbol "or" : es)) = evalOr env es
 -- lambda
-eval env (List [Symbol "lambda", List params, body])
+eval env (List (Symbol "lambda" : List params : body@(_ : _)))
   | Just names <- mapM symbolName params = return $ Lambda names body env
 eval _ e@(List (Symbol "lambda" : _)) = throwError $ MalformedForm "lambda" e
 -- function call
@@ -127,8 +127,15 @@ apply (Lambda params body closure) args
       throwError $ WrongArgCount (length params) args
   | otherwise = do
       env <- liftIO $ extendEnv (zip params args) closure
-      eval env body
+      evalBody env body
 apply e _ = throwError $ NotAFunction e
+
+-- | Evaluate a function body in order, returning the value of the last
+-- expression.
+evalBody :: Env -> [SExp] -> IOThrowsError SExp
+evalBody _ [] = error "evalBody: empty body"
+evalBody env [e] = eval env e
+evalBody env (e : es) = eval env e >> evalBody env es
 
 -- | Create an environment containing the primitives.
 primitiveEnv :: IO Env

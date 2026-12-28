@@ -11,7 +11,6 @@ Things to do for the Haskell interpreter.
 ## Improvements
 
 - [ ] Show the file name in syntax errors, instead of always `"scheme"`.
-- [ ] Several expressions in a `lambda` body, to allow local `define`s.
 - [ ] Load `stdlib.scm` automatically, into a frame with the primitives below user definitions, so that redefining `+` can't break `add1`.
   - `load` and the REPL should define things in the user frame.
   - Decide how to find `stdlib.scm` when not running from the repo, e.g. by embedding it in the executable.
@@ -26,7 +25,7 @@ Run the code from the sequel as well. The two big ones are the [extensions sugge
 Also needed:
 
 - [ ] `let` and `letrec`, by rewriting them to `lambda` (and `set!`), or as macros.
-- [ ] `begin`, and several expressions in `let` and `letrec` bodies, as for `lambda` above.
+- [ ] `begin`, and several expressions in `let` and `letrec` bodies, as in `lambda`.
 - [ ] `set-cdr!`, for chapter 18. Needs mutable and dotted pairs, so a different representation of lists.
 
 ## Differences from standard Scheme
