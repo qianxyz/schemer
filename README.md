@@ -21,6 +21,7 @@ cabal run schemer                              # start the REPL
 cabal run schemer -- FILE                      # run a file
 cabal run schemer -- -c '(display (+ 1 2))'    # run code
 cabal run schemer -- -i source.scm             # run a file, then start the REPL
+./test.sh                                      # run the programs in tests/
 ```
 
 ## References
