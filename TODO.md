@@ -5,9 +5,6 @@ Things to do for the Haskell interpreter.
 ## Improvements
 
 - [ ] Show the file name in syntax errors, instead of always `"scheme"`.
-- [ ] Load `stdlib.scm` automatically, into a frame with the primitives below user definitions, so that redefining `+` can't break `add1`.
-  - `load` and the REPL should define things in the user frame.
-  - Decide how to find `stdlib.scm` when not running from the repo, e.g. by embedding it in the executable.
 
 ## Long term: The Seasoned Schemer
 
