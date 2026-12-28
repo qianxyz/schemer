@@ -113,6 +113,11 @@ readSource path = do
     Left err -> throwError $ FileError err
     Right text -> return text
 
+-- | Print a value on its own line. Returns the value.
+display :: [SExp] -> IOThrowsError SExp
+display [e] = liftIO $ e <$ putStrLn (showSExp e)
+display args = throwError $ WrongArgCount 1 args
+
 -- | Call a function value with evaluated arguments.
 apply :: SExp -> [SExp] -> IOThrowsError SExp
 apply (Primitive _ f) args = liftEither $ f args
@@ -131,6 +136,7 @@ primitiveEnv = do
   env <- extendEnv [(name, Primitive name f) | (name, f) <- primitives] []
   -- load always uses this environment, wherever it is called from
   defineVar env "load" $ IOPrimitive "load" (load env)
+  defineVar env "display" $ IOPrimitive "display" display
   return env
 
 primitives :: [(String, [SExp] -> ThrowsError SExp)]

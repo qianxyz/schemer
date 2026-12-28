@@ -18,8 +18,6 @@ Things to do for the Haskell interpreter.
 ## Improvements
 
 - [ ] Show the file name in syntax errors, instead of always `"scheme"`.
-- [ ] `display`, as an `IOPrimitive`. Files could then stop printing every result.
-- [ ] `(exit)`, as an `IOPrimitive`.
 - [ ] Several expressions in a `lambda` body, to allow local `define`s.
 - [ ] Load `stdlib.scm` automatically, into a frame with the primitives below user definitions, so that redefining `+` can't break `add1`.
   - `load` and the REPL should define things in the user frame.
