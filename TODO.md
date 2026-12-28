@@ -4,13 +4,7 @@ Things to do for the Haskell interpreter.
 
 ## Next
 
-- [ ] Command line: `schemer [-i] [FILE | -c CODE]`
-  - No arguments: start the REPL. `FILE` or `-c CODE`: run it and exit.
-  - `-i`: start the REPL afterwards, keeping the definitions, even after an error.
-  - Print each result as soon as it is evaluated, and stop at the first error.
-  - Exit with 1 on an error, and 2 on bad usage.
-  - Parse flags with `System.Console.GetOpt` from `base`.
-- [ ] Golden tests: run `schemer FILE` on a few programs and compare the output with saved files. Needs the command line first.
+- [ ] Golden tests: run `schemer FILE` on a few programs and compare the output with saved files.
   - Write a few interesting programs that together cover most of the language, like `integrate-system` in the R5RS example section.
   - Some can be adapted from the book, like the Y combinator and `value`.
 - [ ] README: how to build and run.

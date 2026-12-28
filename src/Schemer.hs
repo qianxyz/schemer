@@ -9,6 +9,7 @@ module Schemer
     Env,
     primitiveEnv,
     evalString,
+    evalFile,
   )
 where
 
@@ -22,3 +23,8 @@ import Schemer.Types
 evalString :: Env -> String -> IO (Either SchemeError [SExp])
 evalString env source =
   runExceptT $ liftEither (readExprs source) >>= mapM (eval env)
+
+-- | Evaluate a file in an environment, stopping at the first error.
+-- Returns the last value.
+evalFile :: Env -> FilePath -> IO (Either SchemeError SExp)
+evalFile env path = runExceptT $ load env [String path]
