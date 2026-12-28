@@ -100,7 +100,7 @@ evalOr env (e : es) = do
 load :: Env -> [SExp] -> IOThrowsError SExp
 load env [String path] = do
   source <- readSource path
-  exprs <- liftEither $ readExprs source
+  exprs <- liftEither $ readExprs path source
   foldM (\_ e -> eval env e) (Bool True) exprs
 load _ [e] = throwError $ WrongType "string" e
 load _ args = throwError $ WrongArgCount 1 args

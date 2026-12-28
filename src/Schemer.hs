@@ -22,7 +22,7 @@ import Schemer.Types
 -- environment, stopping at the first error.
 evalString :: Env -> String -> IO (Either SchemeError [SExp])
 evalString env source =
-  runExceptT $ liftEither (readExprs source) >>= mapM (eval env)
+  runExceptT $ liftEither (readExprs "<input>" source) >>= mapM (eval env)
 
 -- | Evaluate a file in an environment, stopping at the first error.
 -- Returns the last value.

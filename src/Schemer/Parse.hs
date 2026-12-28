@@ -64,9 +64,10 @@ parseExpr =
     <|> parseQuoted
     <|> parseList
 
--- | Parse source holding zero or more expressions.
-readExprs :: String -> ThrowsError [SExp]
-readExprs input =
-  case parse (skipMany blank *> parseExprs <* eof) "scheme" input of
+-- | Parse source holding zero or more expressions. The name of the source is
+-- used in error messages.
+readExprs :: String -> String -> ThrowsError [SExp]
+readExprs name input =
+  case parse (skipMany blank *> parseExprs <* eof) name input of
     Left err -> throwError $ ParseError err
     Right val -> return val

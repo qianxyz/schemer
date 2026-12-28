@@ -2,10 +2,6 @@
 
 Things to do for the Haskell interpreter.
 
-## Improvements
-
-- [ ] Show the file name in syntax errors, instead of always `"scheme"`.
-
 ## Long term: The Seasoned Schemer
 
 Run the code from the sequel as well. The two big ones are the [extensions suggested by the tutorial](https://en.wikibooks.org/wiki/Write_Yourself_a_Scheme_in_48_Hours/Conclusion):
