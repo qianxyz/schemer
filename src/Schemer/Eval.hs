@@ -152,6 +152,8 @@ primitives =
     ("+", arithmetic (+)),
     ("-", arithmetic (-)),
     ("*", arithmetic (*)),
+    ("quotient", division quot),
+    ("remainder", division rem),
     ("=", comparison (==)),
     ("<", comparison (<)),
     (">", comparison (>)),
@@ -163,6 +165,8 @@ primitives =
     ("list", return . List),
     ("null?", unary $ return . Bool . isNull),
     ("pair?", unary $ return . Bool . isPair),
+    -- symbols
+    ("symbol?", unary $ return . Bool . isSymbol),
     -- equivalence
     ("eq?", binary $ \a b -> return . Bool $ eq a b)
   ]
@@ -181,6 +185,11 @@ arithmetic :: (Integer -> Integer -> Integer) -> [SExp] -> ThrowsError SExp
 arithmetic op = binary $ \a b ->
   Number <$> (op <$> expectNumber a <*> expectNumber b)
 
+-- | Like 'arithmetic', but the second argument can't be zero.
+division :: (Integer -> Integer -> Integer) -> [SExp] -> ThrowsError SExp
+division _ [Number _, Number 0] = throwError DivisionByZero
+division op args = arithmetic op args
+
 comparison :: (Integer -> Integer -> Bool) -> [SExp] -> ThrowsError SExp
 comparison op = binary $ \a b ->
   Bool <$> (op <$> expectNumber a <*> expectNumber b)
@@ -192,6 +201,10 @@ expectNumber e = throwError $ WrongType "number" e
 isNumber :: SExp -> Bool
 isNumber (Number _) = True
 isNumber _ = False
+
+isSymbol :: SExp -> Bool
+isSymbol (Symbol _) = True
+isSymbol _ = False
 
 -- | Only the empty list is null.
 isNull :: SExp -> Bool

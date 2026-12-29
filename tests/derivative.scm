@@ -1,7 +1,5 @@
 ; Symbolic differentiation of expressions made of +, *, numbers and symbols.
 
-(load "stdlib.scm")
-
 (define (operator e) (car e))
 (define (left e) (car (cdr e)))
 (define (right e) (car (cdr (cdr e))))
@@ -26,7 +24,8 @@
 (define (derivative e x)
   (define (d e)
     (cond
-      ((not (pair? e)) (if (eq? e x) 1 0))
+      ((number? e) 0)
+      ((symbol? e) (if (eq? e x) 1 0))
       ((eq? (operator e) '+) (make-sum (d (left e)) (d (right e))))
       ((eq? (operator e) '*)
        (make-sum (make-product (left e) (d (right e)))

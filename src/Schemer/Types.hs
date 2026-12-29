@@ -98,6 +98,7 @@ data SchemeError
     WrongArgCount Int [SExp]
   | -- | Name of the expected type, and the value given.
     WrongType String SExp
+  | DivisionByZero
   | -- | A value that was called but isn't a function.
     NotAFunction SExp
   | -- | Name of the special form, and the malformed expression.
@@ -119,6 +120,7 @@ showError (WrongArgCount required args) =
     ++ showSExp (List args)
 showError (WrongType expected actual) =
   "Wrong type: expected " ++ expected ++ ", found " ++ showSExp actual
+showError DivisionByZero = "Division by zero"
 showError (NotAFunction e) = "Not a function: " ++ showSExp e
 showError (MalformedForm name form) =
   "Malformed " ++ name ++ ": " ++ showSExp form

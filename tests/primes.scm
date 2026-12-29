@@ -18,15 +18,9 @@
       '()
       (cons (head s) (take (- n 1) (tail s)))))
 
-(define (multiple? n m)
-  (cond
-    ((= n 0) #t)
-    ((< n m) #f)
-    (else (multiple? (- n m) m))))
-
 (define (sieve s)
   (define prime (head s))
-  (define (keep? n) (not (multiple? n prime)))
+  (define (keep? n) (not (zero? (remainder n prime))))
   (list prime (lambda () (sieve (stream-filter keep? (tail s))))))
 
 (display (take 10 (sieve (integers-from 2))))
