@@ -1,4 +1,4 @@
-(load "04-nums.scm") ; for ^
+(load "little-schemer/04-nums.scm") ; for ^
 
 '(n + 3)
 

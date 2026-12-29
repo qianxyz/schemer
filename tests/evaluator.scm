@@ -1,6 +1,6 @@
 ; The evaluator from The Little Schemer chapter 10.
 
-(load "10-eval.scm")
+(load "little-schemer/10-eval.scm")
 
 ; In plain Scheme:
 ;

@@ -1,4 +1,4 @@
-(load "04-nums.scm") ; for eqan?
+(load "little-schemer/04-nums.scm") ; for eqan?
 
 (define rember*
   (lambda (a l)

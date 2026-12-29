@@ -1,5 +1,5 @@
-(load "04-nums.scm")  ; for length, ^, o/
-(load "05-stars.scm") ; for equal?
+(load "little-schemer/04-nums.scm")  ; for length, ^, o/
+(load "little-schemer/05-stars.scm") ; for equal?
 
 (define rember-f
   (lambda (test? a l)
@@ -75,7 +75,7 @@
 (define seqrem (lambda (new old l) l))
 (define rember (lambda (a l) ((insert-g seqrem) #f a l))) ; placeholder #f
 
-(load "06-reprs.scm") ; for operator, fst-sub-exp, snd-sub-exp
+(load "little-schemer/06-reprs.scm") ; for operator, fst-sub-exp, snd-sub-exp
 
 (define atom-to-function
   (lambda (x)

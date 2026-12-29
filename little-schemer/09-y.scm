@@ -2,7 +2,7 @@
   (lambda (a lat)
     (keep-looking a (pick 1 lat) lat)))
 
-(load "04-nums.scm") ; for pick, one?, length, o/
+(load "little-schemer/04-nums.scm") ; for pick, one?, length, o/
 
 (define keep-looking
   (lambda (a sorn lat) ; symbol or number
@@ -19,7 +19,7 @@
 (define eternity ; not terminating for any input
   (lambda (x) (eternity x)))
 
-(load "07-rels.scm") ; for pair utils
+(load "little-schemer/07-rels.scm") ; for pair utils
 
 (define shift
   (lambda (pair)

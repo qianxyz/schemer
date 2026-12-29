@@ -2,9 +2,11 @@
 
 Code examples from *The Little Schemer*, and two small Scheme interpreters (in Python and Haskell) that can run them.
 
-The interpreters support a small subset of Scheme, with just enough features for the book. Functions that the book takes for granted, like `atom?` and `add1`, are defined in `book.scm`.
+The interpreters support a small subset of Scheme, with just enough features for the book. Functions that the book takes for granted, like `atom?` and `add1`, are defined in `little-schemer/book.scm`.
 
 ## Usage
+
+Run everything from the root of the repo, because the paths in `load` are relative to the current directory.
 
 ### Python
 

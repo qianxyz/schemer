@@ -1,4 +1,4 @@
-(load "book.scm")
+(load "little-schemer/book.scm")
 
 (define first (lambda (p) (car p)))
 (define second (lambda (p) (car (cdr p))))

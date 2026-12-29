@@ -1,4 +1,4 @@
-(load "book.scm")
+(load "little-schemer/book.scm")
 
 (atom? 14)
 

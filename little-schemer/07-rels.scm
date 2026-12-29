@@ -1,4 +1,4 @@
-(load "05-stars.scm") ; for equal?
+(load "little-schemer/05-stars.scm") ; for equal?
 
 ; rewritten with equal? instead of eq?
 (define member?
