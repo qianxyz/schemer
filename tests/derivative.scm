@@ -1,8 +1,10 @@
 ; Symbolic differentiation of expressions made of +, *, numbers and symbols.
 
+(load "stdlib.scm")
+
 (define (operator e) (car e))
-(define (left e) (car (cdr e)))
-(define (right e) (car (cdr (cdr e))))
+(define (left e) (cadr e))
+(define (right e) (caddr e))
 
 (define (is? e n) (and (number? e) (= e n)))
 
