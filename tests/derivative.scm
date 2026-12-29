@@ -26,7 +26,7 @@
 (define (derivative e x)
   (define (d e)
     (cond
-      ((atom? e) (if (eq? e x) 1 0))
+      ((not (pair? e)) (if (eq? e x) 1 0))
       ((eq? (operator e) '+) (make-sum (d (left e)) (d (right e))))
       ((eq? (operator e) '*)
        (make-sum (make-product (left e) (d (right e)))

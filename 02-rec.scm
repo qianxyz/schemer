@@ -1,4 +1,4 @@
-(load "stdlib.scm")
+(load "book.scm")
 
 (define lat? ; list of atoms
   (lambda (l)

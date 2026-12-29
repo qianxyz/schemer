@@ -1,4 +1,4 @@
-(load "stdlib.scm")
+(load "book.scm")
 
 (atom? 14)
 

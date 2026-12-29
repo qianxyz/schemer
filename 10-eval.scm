@@ -1,4 +1,4 @@
-(load "stdlib.scm")
+(load "book.scm")
 
 (define first (lambda (p) (car p)))
 (define second (lambda (p) (car (cdr p))))
